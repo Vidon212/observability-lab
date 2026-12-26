@@ -28,7 +28,11 @@ If you do not have Go installed, run `docker compose up --build -d` from this di
 
 ### Understand the instruments
 
-Open [main.go](../main.go). It is the completed application for this exercise. The service exposes:
+Open [main.go](../main.go). It is the completed application for this exercise.
+
+For a slower explanation of the Go syntax and each stage of a request, follow the [code walkthrough and debug exercises](code-walkthrough.md). Debug mode lets you choose a fixed delay and force success or failure while watching the metric updates.
+
+The service exposes:
 
 - `/api`: simulates 0–499 ms of work, then returns `200 OK` or a synthetic `500` with roughly 5% probability.
 - `/metrics`: exposes metrics in Prometheus text format.
