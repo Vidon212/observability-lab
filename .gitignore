@@ -1,0 +1,7 @@
+/observability-lab
+/coverage.out
+/coverage.html
+*.log
+.DS_Store
+.env
+.env.*
