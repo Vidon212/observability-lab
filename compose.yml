@@ -3,6 +3,10 @@ name: observability-lab
 services:
   app:
     build: .
+    command:
+      - "-debug=${LAB_DEBUG:-false}"
+      - "-delay=${LAB_DELAY:--1ms}"
+      - "-error-percent=${LAB_ERROR_PERCENT:-5}"
     ports:
       - "127.0.0.1:8080:8080"
 

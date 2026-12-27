@@ -11,6 +11,16 @@ flowchart LR
 
 **Start learning:** [45-minute lab guide](docs/lab.md). The repository contains the completed application so you can run it immediately and study each piece as you go.
 
+**Understand the code:** [request-by-request walkthrough and debug exercises](docs/code-walkthrough.md). Start debug mode with a fixed delay and guaranteed successful responses:
+
+```bash
+LAB_DEBUG=true LAB_DELAY=100ms LAB_ERROR_PERCENT=0 docker compose up --build -d app
+curl -i http://localhost:8080/api
+docker compose logs --tail=20 app
+```
+
+The logs show a request ID, planned work, response status, elapsed duration, and metric updates. With local Go, use `go run . -debug -delay=100ms -error-percent=0` instead.
+
 ## Quick start with Docker
 
 Requires Docker Engine or Docker Desktop with Compose, Bash, curl, and Git. Docker downloads the Go toolchain during the image build.
@@ -43,7 +53,7 @@ For the original **local Go + Docker Prometheus** workflow, follow [steps 1–2 
 - Calculate requests per second, error percentage, average latency, and estimated p95 latency.
 - Explain counter resets, cumulative buckets, idle periods, and label cardinality.
 
-The API sleeps for 0–499 milliseconds and returns HTTP 500 for approximately 5% of requests. These failures are intentional. `/metrics` and unknown paths do not count toward the API metrics.
+By default, the API sleeps for 0–499 milliseconds and returns HTTP 500 for approximately 5% of requests. These failures are intentional. `/metrics` and unknown paths do not count toward the API metrics.
 
 ## Repository map
 
@@ -56,6 +66,7 @@ The API sleeps for 0–499 milliseconds and returns HTTP 500 for approximately 5
 | [compose.yml](compose.yml) | Full pipeline in Docker |
 | [scripts/traffic.sh](scripts/traffic.sh) | Bounded concurrent synthetic traffic |
 | [docs/lab.md](docs/lab.md) | Timed walkthrough, queries, exercises, and troubleshooting |
+| [docs/code-walkthrough.md](docs/code-walkthrough.md) | Code explanation, debug logs, reproducible success/failure exercises |
 
 ## Verify and clean up
 

@@ -1,11 +1,17 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 )
@@ -13,7 +19,7 @@ import (
 func TestAPIRecordsSuccessAndFailure(t *testing.T) {
 	registry := prometheus.NewRegistry()
 	fail := false
-	handler := newHandler(registry, func() bool { return fail })
+	handler := newHandler(registry, func() (time.Duration, bool) { return 0, fail }, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	for _, want := range []int{http.StatusOK, http.StatusInternalServerError} {
 		fail = want == http.StatusInternalServerError
 		response := httptest.NewRecorder()
@@ -60,7 +66,7 @@ func TestAPIRecordsSuccessAndFailure(t *testing.T) {
 
 func TestConcurrentRequests(t *testing.T) {
 	registry := prometheus.NewRegistry()
-	handler := newHandler(registry, func() bool { return false })
+	handler := newHandler(registry, func() (time.Duration, bool) { return 0, false }, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	var workers sync.WaitGroup
 	for i := 0; i < 100; i++ {
 		workers.Add(1)
@@ -78,5 +84,55 @@ func TestConcurrentRequests(t *testing.T) {
 		if family.GetName() == "lab_http_request_duration_seconds" && family.Metric[0].GetHistogram().GetSampleCount() != 100 {
 			t.Fatal("concurrent requests lost histogram observations")
 		}
+	}
+}
+
+func TestDebugRequestLifecycle(t *testing.T) {
+	for _, fail := range []bool{false, true} {
+		t.Run(fmt.Sprint(fail), func(t *testing.T) {
+			var logs bytes.Buffer
+			logger := slog.New(slog.NewJSONHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
+			handler := newHandler(prometheus.NewRegistry(), func() (time.Duration, bool) { return 0, fail }, logger)
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api", nil))
+			if response.Header().Get("X-Lab-Request-ID") != "1" {
+				t.Fatal("response must identify its request in the debug logs")
+			}
+			wantStatus := http.StatusOK
+			if fail {
+				wantStatus = http.StatusInternalServerError
+			}
+			decoder := json.NewDecoder(&logs)
+			for _, message := range []string{"api request started", "synthetic work planned", "api request completed"} {
+				var event map[string]any
+				if err := decoder.Decode(&event); err != nil {
+					t.Fatal(err)
+				}
+				if event["msg"] != message || event["request_id"] != float64(1) {
+					t.Fatalf("unexpected debug event: %v", event)
+				}
+				if message == "synthetic work planned" && event["will_fail"] != fail {
+					t.Fatalf("wrong simulated outcome: %v", event)
+				}
+				if message == "api request completed" && (event["status"] != float64(wantStatus) || event["counter_increment"] != float64(1) || event["histogram_observations"] != float64(1)) {
+					t.Fatalf("wrong completed request: %v", event)
+				}
+			}
+			if decoder.Decode(new(any)) != io.EOF {
+				t.Fatal("unexpected extra request log")
+			}
+		})
+	}
+}
+
+func TestDebugDisabledByDefault(t *testing.T) {
+	var logs bytes.Buffer
+	logger := slog.New(slog.NewTextHandler(&logs, nil))
+	handler := newHandler(prometheus.NewRegistry(), func() (time.Duration, bool) { return 0, false }, logger)
+	for _, path := range []string{"/api", "/metrics"} {
+		handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, path, nil))
+	}
+	if logs.Len() != 0 {
+		t.Fatalf("debug logs should be disabled: %s", logs.String())
 	}
 }
