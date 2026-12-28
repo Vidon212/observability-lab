@@ -1,4 +1,4 @@
-name: Verify lab
+name: Verify labs
 
 on:
   push:
@@ -10,22 +10,36 @@ permissions:
 jobs:
   go:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        lab: [day1, day2]
+    defaults:
+      run:
+        working-directory: ${{ matrix.lab }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version: '1.27.5'
-          cache: true
+          cache-dependency-path: ${{ matrix.lab }}/go.sum
       - name: Check formatting
         run: test -z "$(gofmt -l main.go main_test.go)"
       - run: go mod verify
       - run: go vet ./...
       - run: go test -race -cover ./...
       - name: Check traffic script syntax
+        if: matrix.lab == 'day1'
         run: bash -n scripts/traffic.sh
       - name: Validate Prometheus configurations
         run: |
-          docker run --rm --entrypoint promtool -v "$PWD:/work:ro" prom/prometheus:v3.17.0 check config /work/prometheus.yml /work/prometheus.docker.yml
+          if [ -f prometheus.docker.yml ]; then
+            docker run --rm --entrypoint promtool -v "$PWD:/work:ro" prom/prometheus:v3.17.0 check config /work/prometheus.yml /work/prometheus.docker.yml
+          else
+            docker run --rm --entrypoint promtool -v "$PWD:/work:ro" prom/prometheus:v3.17.0 check config /work/prometheus.yml
+          fi
+      - name: Validate Collector configuration
+        if: matrix.lab == 'day2'
+        run: docker compose run --rm --no-deps collector validate --config=/etc/otelcol-contrib/config.yaml
       - name: Validate Compose and build application image
         run: |
           docker compose config --quiet

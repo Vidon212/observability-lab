@@ -17,12 +17,12 @@ For the host workflow, install **Go 1.26+**, Docker with host-gateway support, G
 
 ```bash
 git clone https://github.com/Vidon212/observability-lab.git
-cd observability-lab
+cd observability-lab/day1
 go version
 docker version
 ```
 
-If you do not have Go installed, run `docker compose up --build -d` from this directory instead. This starts both services using Docker networking. Read steps 1–2 to understand the application and scrape configuration, then continue at step 3. Do not also start the host workflow.
+If you do not have Go installed, run `docker compose up --build -d` from the `day1/` directory instead. This starts both services using Docker networking. Read steps 1–2 to understand the application and scrape configuration, then continue at step 3. Do not also start the host workflow.
 
 ## Step 1 — Create and run the Go application (15 minutes)
 
@@ -103,7 +103,7 @@ scrape_configs:
 
 Prometheus pulls `/metrics` every five seconds. From inside its container, `localhost` refers to the Prometheus container. `host.docker.internal` points to the host running your Go application.
 
-In terminal 2, from the repository root:
+In terminal 2, from the `day1/` directory:
 
 ```bash
 docker run --rm --name observability-lab-prometheus \
@@ -125,7 +125,7 @@ The Compose workflow uses [prometheus.docker.yml](../prometheus.docker.yml), whi
 
 ## Step 3 — Generate traffic (5 minutes)
 
-In terminal 3, from the repository root:
+In terminal 3, from the `day1/` directory:
 
 ```bash
 bash scripts/traffic.sh 1000 20

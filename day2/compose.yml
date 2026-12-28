@@ -1,0 +1,41 @@
+name: observability-day2
+
+services:
+  collector:
+    # Match the article's illustrative lab version.
+    image: otel/opentelemetry-collector-contrib:0.120.0
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    ports:
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+      - "127.0.0.1:8889:8889"
+      - "127.0.0.1:13133:13133"
+    volumes:
+      - ./collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+
+  app:
+    build: .
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4317
+    command:
+      - "-requests=${LAB_REQUESTS:-200}"
+      - "-delay=${LAB_DELAY:--1ms}"
+      - "-pause=${LAB_PAUSE:-100ms}"
+      - "-error-percent=${LAB_ERROR_PERCENT:-5}"
+      - "-export-interval=${LAB_EXPORT_INTERVAL:-5s}"
+    stop_grace_period: 25s
+    depends_on:
+      - collector
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    ports:
+      - "127.0.0.1:9091:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - collector
+
+volumes:
+  prometheus-data:
