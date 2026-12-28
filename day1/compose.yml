@@ -4,7 +4,7 @@ services:
   app:
     build: .
     command:
-      - "-debug=${LAB_DEBUG:-false}"
+      - "-debug=${LAB_DEBUG:-true}"
       - "-delay=${LAB_DELAY:--1ms}"
       - "-error-percent=${LAB_ERROR_PERCENT:-5}"
     ports:

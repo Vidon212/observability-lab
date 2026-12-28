@@ -1,0 +1,9 @@
+.git
+.github
+docs
+scripts
+README.md
+*_test.go
+coverage.*
+*.log
+.env*

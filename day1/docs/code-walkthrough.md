@@ -4,7 +4,7 @@ The application has two jobs: respond to `/api` requests and expose measurements
 
 ## Start with one predictable request
 
-From the repository root, with Docker running:
+From the `day1/` directory, with Docker running:
 
 ```bash
 LAB_DEBUG=true LAB_DELAY=100ms LAB_ERROR_PERCENT=0 docker compose up --build -d
@@ -56,7 +56,7 @@ Go starts at `func main()`. It reads three command-line flags:
 
 | Go flag | Compose environment variable | Default | Meaning |
 | --- | --- | --- | --- |
-| `-debug` | `LAB_DEBUG` | `false` | Show request steps and scrape debug messages |
+| `-debug` | `LAB_DEBUG` | `false` in Go; `true` in Compose | Show request steps and scrape debug messages |
 | `-delay` | `LAB_DELAY` | `-1ms` | `-1ms` means random 0–499 ms; `0s` through `2s` chooses a fixed delay |
 | `-error-percent` | `LAB_ERROR_PERCENT` | `5` | Probability of returning a synthetic 500, from 0 to 100 |
 
