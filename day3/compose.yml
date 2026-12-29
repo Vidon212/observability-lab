@@ -1,0 +1,14 @@
+name: observability-day3
+
+services:
+  app:
+    build: .
+    command:
+      - "-debug=${LAB_DEBUG:-false}"
+      - "-shards=${LAB_SHARDS:-1}"
+      - "-experiment=${LAB_EXPERIMENT:-baseline}"
+
+  beam:
+    build: ./beam
+    profiles: [beam]
+    command: ["--runner=direct"]
