@@ -1,0 +1,6 @@
+README.md
+*_test.go
+events.jsonl
+coverage.*
+*.log
+.env*

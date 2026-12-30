@@ -7,6 +7,7 @@ Daily hands-on labs, with a separate runnable project for each day.
 | Day 1 | Go HTTP metrics → Prometheus; request rate, errors, latency | [Day 1 guide](day1/README.md) |
 | Day 2 | Go OpenTelemetry SDK → OTLP → Collector → Prometheus, plus traces | [Day 2 guide](day2/README.md) |
 | Day 3 | Merge distributed metric counts and histograms; run Beam locally; understand Dataflow | [Day 3 guide](day3/README.md) |
+| Day 4 | Event-time windows, watermarks, late panes, and bounded Beam windowing | [Day 4 guide](day4/README.md) |
 
 From the repository root:
 
@@ -37,6 +38,17 @@ docker compose --profile beam run --build --rm beam
 ```
 
 The standalone Go module has no external dependencies. The separate `day3/beam/` module pins Apache Beam and demonstrates `CombinePerKey` with the local Direct Runner.
+
+Day 4 is a local Go streaming simulator plus a separate bounded Beam module. With an existing Go installation:
+
+```bash
+cd day4
+go run . -debug
+go run . -experiment=panes
+bash scripts/verify.sh
+```
+
+The simulator uses only the standard library. Its verification script runs both modules offline using already cached Beam dependencies, and fails instead of installing software or downloading missing modules. See the [Day 4 guide](day4/README.md) for interactive replay, fixed/sliding windows, and the distinction between manual watermark tests and bounded Beam behavior.
 
 Run all lab commands from the relevant day's directory. The original Day 1 files and walkthroughs now live in `day1/`.
 
