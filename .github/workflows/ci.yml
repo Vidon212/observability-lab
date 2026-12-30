@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        lab: [day1, day2]
+        lab: [day1, day2, day3, day3/beam]
     defaults:
       run:
         working-directory: ${{ matrix.lab }}
@@ -21,9 +21,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.27.5'
-          cache-dependency-path: ${{ matrix.lab }}/go.sum
+          cache-dependency-path: ${{ matrix.lab }}/go.*
       - name: Check formatting
-        run: test -z "$(gofmt -l main.go main_test.go)"
+        run: test -z "$(gofmt -l .)"
       - run: go mod verify
       - run: go vet ./...
       - run: go test -race -cover ./...
@@ -31,6 +31,7 @@ jobs:
         if: matrix.lab == 'day1'
         run: bash -n scripts/traffic.sh
       - name: Validate Prometheus configurations
+        if: matrix.lab == 'day1' || matrix.lab == 'day2'
         run: |
           if [ -f prometheus.docker.yml ]; then
             docker run --rm --entrypoint promtool -v "$PWD:/work:ro" prom/prometheus:v3.17.0 check config /work/prometheus.yml /work/prometheus.docker.yml
@@ -41,6 +42,17 @@ jobs:
         if: matrix.lab == 'day2'
         run: docker compose run --rm --no-deps collector validate --config=/etc/otelcol-contrib/config.yaml
       - name: Validate Compose and build application image
+        if: matrix.lab != 'day3/beam'
         run: |
-          docker compose config --quiet
-          docker compose build
+          if [ "${{ matrix.lab }}" = "day3" ]; then
+            docker compose --profile beam config --quiet
+            docker compose --profile beam build
+          else
+            docker compose config --quiet
+            docker compose build
+          fi
+      - name: Run Day 3 container labs
+        if: matrix.lab == 'day3'
+        run: |
+          docker compose run --rm app -debug -shards=2
+          docker compose --profile beam run --rm beam

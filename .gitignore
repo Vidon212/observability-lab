@@ -1,6 +1,8 @@
 /observability-lab
 /day1/observability-lab
 /day2/day2
+/day3/day3
+/day3/beam/beam
 coverage.out
 coverage.html
 *.log
