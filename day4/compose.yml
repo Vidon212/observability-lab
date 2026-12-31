@@ -1,0 +1,17 @@
+name: observability-day4
+
+services:
+  app:
+    build: .
+    stdin_open: true
+    command:
+      - "-window-size=${LAB_WINDOW_SIZE:-10}"
+      - "-allowed-lateness=${LAB_ALLOWED_LATENESS:-15}"
+      - "-mode=${LAB_PANE_MODE:-accumulating}"
+      - "-debug=${LAB_DEBUG:-false}"
+      - "-experiment=${LAB_EXPERIMENT:-baseline}"
+
+  beam:
+    profiles: [beam]
+    build: ./beam
+    command: ["--runner=direct"]

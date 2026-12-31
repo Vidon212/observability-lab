@@ -1,0 +1,11 @@
+# Counts belong to event time, not the order of these commands.
+event checkout 2 100
+event checkout 7 200
+event checkout 12 50
+watermark 10
+event checkout 5 25
+watermark 20
+watermark 25
+event checkout 8 10
+state
+quit

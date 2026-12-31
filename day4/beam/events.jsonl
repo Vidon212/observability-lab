@@ -1,0 +1,6 @@
+{"service":"checkout","seconds":2,"count":100}
+{"service":"checkout","seconds":7,"count":200}
+{"service":"checkout","seconds":12,"count":50}
+{"service":"checkout","seconds":5,"count":25}
+{"service":"payments","seconds":8,"count":300}
+{"service":"payments","seconds":15,"count":100}

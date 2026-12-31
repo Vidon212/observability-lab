@@ -1,0 +1,7 @@
+event checkout 2 250
+early checkout 0
+event checkout 7 200
+watermark 60
+event checkout 5 50
+state
+quit

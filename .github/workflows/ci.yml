@@ -56,3 +56,33 @@ jobs:
         run: |
           docker compose run --rm app -debug -shards=2
           docker compose --profile beam run --rm beam
+
+  day4:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        module: [day4, day4/beam]
+    defaults:
+      run:
+        working-directory: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.5'
+          cache-dependency-path: ${{ matrix.module }}/go.*
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)"
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test -race -cover ./...
+      - name: Validate simulator entry points and Compose
+        if: matrix.module == 'day4'
+        run: |
+          bash -n scripts/verify.sh
+          go run . -interactive < examples/replay.txt
+          go run . -experiment=panes
+          docker compose --profile beam config --quiet
+      - name: Validate bounded Beam entry point
+        if: matrix.module == 'day4/beam'
+        run: go run . --runner=direct --input=events.jsonl
