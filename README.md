@@ -8,6 +8,7 @@ Daily hands-on labs, with a separate runnable project for each day.
 | Day 2 | Go OpenTelemetry SDK → OTLP → Collector → Prometheus, plus traces | [Day 2 guide](day2/README.md) |
 | Day 3 | Merge distributed metric counts and histograms; run Beam locally; understand Dataflow | [Day 3 guide](day3/README.md) |
 | Day 4 | Event-time windows, watermarks, late panes, and bounded Beam windowing | [Day 4 guide](day4/README.md) |
+| Day 5 | Retry-safe deltas, sharded aggregation, revision-aware corrections, and production capacity planning | [Day 5 guide](day5/README.md) |
 
 From the repository root:
 
@@ -49,6 +50,17 @@ bash scripts/verify.sh
 ```
 
 The simulator uses only the standard library. Its verification script runs both modules offline using already cached Beam dependencies, and fails instead of installing software or downloading missing modules. See the [Day 4 guide](day4/README.md) for interactive replay, fixed/sliding windows, and the distinction between manual watermark tests and bounded Beam behavior.
+
+Day 5 adds a production correctness simulator and bounded two-stage Beam aggregation:
+
+```bash
+cd day5
+GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local go run .
+GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local go run . -experiment=panes
+bash scripts/verify.sh
+```
+
+See the [Day 5 guide](day5/README.md) for failure injections, backlog/cost calculations, and local verification limits. The verification script builds and tests both modules using existing Go and cached dependencies only.
 
 Run all lab commands from the relevant day's directory. The original Day 1 files and walkthroughs now live in `day1/`.
 

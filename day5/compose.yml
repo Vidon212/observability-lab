@@ -1,0 +1,15 @@
+name: observability-day5
+
+services:
+  app:
+    build: .
+    command:
+      - "-shards=${LAB_SHARDS:-16}"
+      - "-allowed-lateness=${LAB_ALLOWED_LATENESS:-120}"
+      - "-experiment=${LAB_EXPERIMENT:-baseline}"
+      - "-debug=${LAB_DEBUG:-false}"
+
+  beam:
+    profiles: [beam]
+    build: ./beam
+    command: ["--runner=direct", "--shards=${LAB_SHARDS:-16}"]
